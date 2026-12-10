@@ -32,9 +32,9 @@ This directory contains the CI/CD workflows for HihaArvio.
 **Purpose**: Build the application for all supported platforms.
 
 **What it does**:
-- **iOS Job**: Builds for iOS 15.0+ on macOS-26 runner
-- **macOS Catalyst Job**: Builds for macOS 12.0+ on macOS-26 runner
-- Installs .NET MAUI workload
+- **iOS Job**: Builds for iOS 15.0+ on the `xcode-27` runner
+- **macOS Catalyst Job**: Builds for macOS 12.0+ on the `xcode-27` runner
+- Installs .NET MAUI workload and selects the Xcode version it requires
 - Builds without code signing (for CI verification)
 - Uploads build artifacts (`.app` bundles)
 - Reports overall build status
@@ -146,8 +146,15 @@ For signed releases, add:
 
 ### Runner Requirements
 - **Test**: `ubuntu-latest` (any Linux runner)
-- **Build**: `macos-26` (Apple Silicon runner with Xcode 26 for MAUI workloads)
-- **Publish**: `macos-26` (Apple Silicon runner with Xcode 26 for MAUI workloads)
+- **Build**: `xcode-27` (Apple Silicon runner with Xcode 27.x for MAUI workloads)
+- **Publish**: `xcode-27` (Apple Silicon runner with Xcode 27.x for MAUI workloads)
+
+The `setup-maui` composite action does not pin Xcode. After restoring the
+workloads it reads `RecommendedXcodeVersion` from the iOS / Mac Catalyst pack
+(the only Xcode major.minor that pack accepts) and selects that Xcode. An SDK
+bump in `global.json` therefore moves Xcode with it. If the runner does not
+have the required Xcode, the "Select Xcode version" step fails and names the
+version; move `runs-on` to a runner image that ships it.
 
 ### External Actions Used
 
@@ -156,7 +163,7 @@ and kept current by Renovate.
 
 - `actions/checkout@v7.0.0` - Checkout repository
 - `actions/setup-dotnet@v5.3.0` - Setup .NET SDK
-- `maxim-lobanov/setup-xcode@v1.7.0` - Select Xcode version (MAUI builds)
+- `maxim-lobanov/setup-xcode@v1.7.0` - Select the Xcode version the MAUI workload requires
 - `actions/upload-artifact@v7.0.1` - Upload build artifacts
 - `actions/download-artifact@v8.0.1` - Download build artifacts for release
 - `softprops/action-gh-release@v3.0.0` - Create GitHub releases

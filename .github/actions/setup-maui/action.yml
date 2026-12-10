@@ -1,5 +1,10 @@
 name: Setup MAUI Build Environment
-description: Setup .NET SDK from global.json, select Xcode version, and restore MAUI workloads
+description: Setup .NET SDK from global.json, restore MAUI workloads, and select the Xcode those workloads require
+
+inputs:
+  target-framework:
+    description: Target framework being built (net10.0-ios or net10.0-maccatalyst); its workload pack names the Xcode to select
+    required: true
 
 runs:
   using: composite
@@ -9,15 +14,33 @@ runs:
       with:
         global-json-file: global.json
 
-    # Track the newest stable Xcode on the runner instead of a hard pin. The MAUI workload
-    # restored below floats to the latest .NET for iOS/MacCatalyst SDK, which in turn requires
-    # the matching (latest) Xcode. Pinning an older Xcode here is what broke the build whenever
-    # the workload advanced (e.g. iOS SDK 26.5 needs Xcode 26.5, while this was pinned to 26.2).
-    - name: Select Xcode version
-      uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
-      with:
-        xcode-version: latest-stable
-
     - name: Restore workloads
       shell: bash
       run: dotnet workload restore src/HihaArvio/HihaArvio.csproj
+
+    # Each .NET for iOS / Mac Catalyst pack accepts exactly one Xcode major.minor
+    # (the build's _ValidateXcodeVersion check). The SDK in global.json picks the
+    # workload set, and each SDK bump can move that requirement (27.0 -> 27.1 ->
+    # 27.2). The workload pack publishes the version it needs as the read-only
+    # RecommendedXcodeVersion property, so read it instead of keeping a second
+    # pin that has to agree with global.json.
+    - name: Read the Xcode version the workload requires
+      id: xcode
+      shell: bash
+      env:
+        TARGET_FRAMEWORK: ${{ inputs.target-framework }}
+      run: |
+        recommended=$(dotnet build src/HihaArvio/HihaArvio.csproj -getProperty:RecommendedXcodeVersion -f "$TARGET_FRAMEWORK" | tail -n 1)
+        if ! [[ "$recommended" =~ ^[0-9]+\.[0-9]+ ]]; then
+          echo "::error::Could not read RecommendedXcodeVersion for $TARGET_FRAMEWORK (got '$recommended')"
+          exit 1
+        fi
+        # The build validates major.minor only, so any patch release of it is valid.
+        version=$(echo "$recommended" | cut -d. -f1,2)
+        echo "The $TARGET_FRAMEWORK workload requires Xcode $version (RecommendedXcodeVersion=$recommended)"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+
+    - name: Select Xcode version
+      uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
+      with:
+        xcode-version: ${{ steps.xcode.outputs.version }}
