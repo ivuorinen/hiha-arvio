@@ -154,7 +154,9 @@ workloads it reads `RecommendedXcodeVersion` from the iOS / Mac Catalyst pack
 (the only Xcode major.minor that pack accepts) and selects that Xcode. An SDK
 bump in `global.json` therefore moves Xcode with it. If the runner does not
 have the required Xcode, the "Select Xcode version" step fails and names the
-version; move `runs-on` to a runner image that ships it.
+version; move `runs-on` to a runner image that ships it. The build finds that
+Xcode through `xcode-select`: the action clears the `MD_APPLE_SDK_ROOT` variable
+`setup-xcode` exports, which .NET for iOS deprecates.
 
 ### External Actions Used
 
