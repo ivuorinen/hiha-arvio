@@ -44,3 +44,11 @@ runs:
       uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90 # v1.7.0
       with:
         xcode-version: ${{ steps.xcode.outputs.version }}
+
+    # setup-xcode switches the system Xcode with `xcode-select -s` and also exports
+    # MD_APPLE_SDK_ROOT. .NET for iOS deprecates that variable (warning W7171; it
+    # is ignored from .NET 11) and falls back to `xcode-select` when it is empty,
+    # so clearing it leaves the Xcode selected above in effect.
+    - name: Use the system Xcode selection
+      shell: bash
+      run: echo "MD_APPLE_SDK_ROOT=" >> "$GITHUB_ENV"
