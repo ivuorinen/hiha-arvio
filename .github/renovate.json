@@ -5,6 +5,11 @@
   ],
   "packageRules": [
     {
+      "description": "Automerge minor and patch updates through a PR. The preset merges them straight from the branch, but Build and Test only run on pull requests and on main, so those updates reached main before anything had built them.",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automergeType": "pr"
+    },
+    {
       "description": "Update the whole .NET 10 stack (SDK in global.json, runtime libraries and MAUI) together in a single PR. Bumping these piecemeal is what caused the version drift between the SDK band, Microsoft.Extensions.* and Microsoft.Maui.*.",
       "matchManagers": ["nuget"],
       "matchPackageNames": [
