@@ -9,9 +9,9 @@
     <!-- Keep the two Microsoft.Maui.* packages on the SAME version; Renovate groups them (see
          .github/renovate.json) so they never drift apart or away from the .NET 10 SDK band. -->
     <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-    <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.130" />
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="11.0.20" />
     <PackageVersion Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.130" />
-    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Debug" Version="11.0.1" />
     <PackageVersion Include="sqlite-net-pcl" Version="1.11.285" />
     <!-- bundle_green has no 3.x release; the CVE-2025-6965 audit advisory is suppressed in
          Directory.Build.props until upstream ships a patched bundle. -->
